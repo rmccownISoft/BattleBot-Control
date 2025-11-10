@@ -1,0 +1,42 @@
+body { font-family: system-ui, sans-serif; margin: .75rem; }
+header { display:flex; align-items:center; gap:.75rem; margin-bottom: .75rem; }
+h1 { margin: 0; font-size: 1.25rem; }
+h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem 0; font-size: 1.1rem; }
+#startOver { background: #f8f9fa; border: 1px solid #ddd; cursor: pointer; font-size: .9rem; padding: .4rem .75rem; border-radius: .25rem; transition: background 0.15s; }
+#startOver:hover { background: #e9ecef; }
+#startOver:active { background: #dee2e6; }
+#palette { display: flex; flex-direction: column; align-items: flex-start; }
+#palette p { margin: .25rem 0 .5rem 0; font-size: .9rem; }
+#palette button { margin: 0 0 .35rem 0; padding: .5rem .75rem; font-size: 1.4rem; cursor: grab; border: 2px solid #ddd; border-radius: .4rem; background: white; min-height: 44px; font-weight: 600; width: 100%; max-width: 250px; }
+#palette button:active { cursor: grabbing; background: #f0f0f0; }
+.droplist { list-style: none; padding: 1rem 1rem 4rem 1rem; min-height: 12rem; border: 2px dashed #bbb; background: #fafafa; }
+
+/* Two-column layout for landscape phones and tablets */
+@media (min-width: 480px) {
+  body { display: grid; grid-template-columns: 35% 1fr; grid-template-rows: auto 1fr; gap: 1rem; margin: .75rem; }
+  header { grid-column: 1 / -1; grid-row: 1; }
+  #palette { grid-column: 1; grid-row: 2; }
+  body > section:last-child { grid-column: 2; grid-row: 2; }
+  #palette button { max-width: 100%; }
+}
+
+@media (min-width: 768px) {
+  body { grid-template-columns: 30% 1fr; gap: 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  body { grid-template-columns: 25% 1fr; max-width: 1400px; margin: 1rem auto; }
+}
+.droplist li { display: flex; align-items: center; gap: .5rem; padding: .75rem; margin: .5rem 0; background: #fff; cursor: grab; border: 1px solid #ddd; border-radius: .25rem; min-height: 44px; }
+.droplist li strong { font-size: 1.3rem; font-weight: 700; min-width: 100px; }
+li .handle { font-weight: 700; cursor: grab; font-size: 1.2rem; padding: .25rem; }
+li .del { font-size: 1.2rem; padding: .25rem .5rem; background: none; border: none; cursor: pointer; color: #dc3545; margin-left: auto; }
+li label { display: flex; align-items: center; gap: .25rem; white-space: nowrap; }
+li input[type="number"] { width: 4rem; padding: .5rem; font-size: 1rem; border: 1px solid #ccc; border-radius: .25rem; }
+.controls { margin-top: .5rem; display: flex; gap: 1rem; align-items: center; }
+.controls button { border: none; background: none; cursor: pointer; font-size: 3rem; padding: 0; line-height: 1; transition: transform 0.1s; }
+.controls button:hover { transform: scale(1.1); }
+.controls button:active { transform: scale(0.95); }
+#run { color: #28a745; }
+#stop { color: #dc3545; }
+pre#status { background:#111; color:#0f0; padding:.5rem; overflow:auto; min-height: 2.5rem; font-size: .875rem; }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Robot Program Builder</title>
+  <link rel="stylesheet" href="program.css"/>
+</head>
+<body>
+  <header><a href="/">← Home</a> <h1>Robot Program Builder</h1></header>
+
+  <section id="palette">
+    <p style="margin:.25rem 0">Drag buttons to Program box:</p>
+    <button data-action="FORWARD" draggable="true">⬆ Forward</button>
+    <button data-action="BACKWARD" draggable="true">⬇ Backward</button>
+    <button data-action="LEFT" draggable="true">⬅ Left</button>
+    <button data-action="RIGHT" draggable="true">➡ Right</button>
+    <button data-action="STOP" draggable="true">⏹ Stop</button>
+  </section>
+
+  <section>
+    <h2>Program</h2>
+    <ul id="program" class="droplist"></ul>
+    <div class="controls">
+      <button id="run" title="Run Program">▶</button>
+      <button id="stop" title="Stop Program">⏹</button>
+      <button id="startOver" title="Start Over">Start Over</button>
+    </div>
+    <pre id="status">idle</pre>
+  </section>
+
+  <script src="program.js"></script>
+</body>
+</html>
