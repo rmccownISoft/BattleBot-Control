@@ -7,8 +7,8 @@ function makeItem(action, seconds=1.0, speed='slow') {
   const speedField = action === 'STOP' ? '' : `
     <label>speed 
       <select>
-        <option value="400" ${speed === 'slow' || speed === 400 ? 'selected' : ''}>🐢 Slow</option>
-        <option value="700" ${speed === 'normal' || speed === 700 ? 'selected' : ''}>🚶 Normal</option>
+        <option value="600" ${speed === 'slow' || speed === 600 ? 'selected' : ''}>🐢 Slow</option>
+        <option value="800" ${speed === 'normal' || speed === 800 ? 'selected' : ''}>🚶 Normal</option>
         <option value="1000" ${speed === 'fast' || speed === 1000 ? 'selected' : ''}>🏃 Fast</option>
       </select>
     </label>`;
