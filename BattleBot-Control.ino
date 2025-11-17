@@ -9,7 +9,6 @@
 #include <ESPAsyncTCP.h>
 #include <ESPAsyncWebServer.h>
 #include <FS.h>
-#include <SPIFFSEditor.h>
 
 #include <stdlib.h>
 #include <Servo.h>
@@ -40,7 +39,8 @@ enum RobotState {
   STATE_CONNECT,
   STATE_IDLE,
   STATE_DRIVING,
-  STATE_DRIVING_WITH_TIMEOUT
+  STATE_DRIVING_WITH_TIMEOUT,
+  STATE_PROGRAM_RUNNING
 };
 
 // function prototypes //
@@ -48,6 +48,24 @@ void enterState(RobotState);
 void runStateMachine(void);
 void updateHardware(String);
 bool getWiFiForceAPMode();
+void stopProgram(void);
+
+// program execution globals //
+#define MAX_PROGRAM_STEPS 50
+
+struct ProgramStep {
+  String action;
+  int leftPower;
+  int rightPower;
+  int weaponPower;
+  unsigned long durationMs;
+};
+
+ProgramStep _program[MAX_PROGRAM_STEPS];
+int _programLength = 0;
+int _programCurrentStep = 0;
+unsigned long _programStepEndTime = 0;
+bool _programRunning = false;
 
 #define DBG_OUTPUT_PORT Serial
 #define DBG_BAUD_RATE   115200
@@ -158,6 +176,12 @@ void handleControlPut(AsyncWebServerRequest *request) {
   
   // should have a POST body //
   if(request->hasParam("body")) {
+    // SAFEGUARD: Stop any running program when manual control is used
+    if (_programRunning) {
+      DBG_OUTPUT_PORT.println("Manual control: stopping program");
+      stopProgram();
+    }
+    
     enterState(STATE_DRIVING_WITH_TIMEOUT);
     
     String body = request->getParam("body")->value();
@@ -193,6 +217,12 @@ AsyncWebSocketClient *_activeClient;
 void onWSEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
   switch(type) {
     case WS_EVT_CONNECT:
+      // SAFEGUARD: Stop any running program when WebSocket connects
+      if (_programRunning) {
+        DBG_OUTPUT_PORT.println("WebSocket connected: stopping program");
+        stopProgram();
+      }
+      
       // we connected, print debug message //
       {
         IPAddress ip = client->remoteIP();
@@ -226,6 +256,12 @@ void onWSEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventTyp
           data[len] = 0;
           //DBG_OUTPUT_PORT.printf("[%u] command: %s\n", client->id(), data);
           {
+            // SAFEGUARD: Stop program if user sends manual commands
+            if (_programRunning) {
+              DBG_OUTPUT_PORT.println("WebSocket command: stopping program");
+              stopProgram();
+            }
+            
             enterState(STATE_DRIVING_WITH_TIMEOUT);
   
             String cmd((char *) data);
@@ -349,6 +385,91 @@ void updateHardware(String cmd) {
 }
 
 /********************************************************************************
+ * Program Execution                                                            *
+ *  Handle execution of scripted programs from the program.html UI              *
+ ********************************************************************************/
+
+// convert action string to motor powers //
+void actionToPowers(String action, int speed, int* left, int* right) {
+  if (action == "FORWARD") {
+    *left = speed; 
+    *right = speed;
+  } else if (action == "BACKWARD") {
+    *left = -speed; 
+    *right = -speed;
+  } else if (action == "LEFT") {
+    *left = -speed/2; 
+    *right = speed/2;
+  } else if (action == "RIGHT") {
+    *left = speed/2; 
+    *right = -speed/2;
+  } else if (action == "STOP") {
+    *left = 0; 
+    *right = 0;
+  } else {
+    // unknown action, default to stop //
+    *left = 0;
+    *right = 0;
+  }
+}
+
+// execute next step in program //
+void executeNextProgramStep() {
+  if (_programCurrentStep >= _programLength) {
+    stopProgram();
+    return;
+  }
+  
+  ProgramStep* step = &_program[_programCurrentStep];
+  setWheelPower(step->leftPower, step->rightPower);
+  setWeaponPower(step->weaponPower);
+  
+  _programStepEndTime = millis() + step->durationMs;
+  DBG_OUTPUT_PORT.printf("Step %d: %s for %lums (L:%d R:%d)\n", 
+    _programCurrentStep, step->action.c_str(), step->durationMs,
+    step->leftPower, step->rightPower);
+}
+
+// start program execution //
+void startProgram() {
+  if (_programLength == 0) {
+    DBG_OUTPUT_PORT.println("Cannot start: program is empty");
+    return;
+  }
+  
+  // SAFEGUARD: Disconnect any active WebSocket client
+  if (_activeClient) {
+    DBG_OUTPUT_PORT.println("Program starting: disconnecting WebSocket");
+    _activeClient->close();
+    _activeClient = NULL;
+  }
+  
+  _programCurrentStep = 0;
+  _programRunning = true;
+  enterState(STATE_PROGRAM_RUNNING);
+  DBG_OUTPUT_PORT.printf("Starting program with %d steps\n", _programLength);
+  executeNextProgramStep();
+}
+
+// stop program execution //
+void stopProgram() {
+  _programRunning = false;
+  _programCurrentStep = 0;
+  setWheelPower(0, 0);
+  setWeaponPower(0);
+  enterState(STATE_IDLE);
+  DBG_OUTPUT_PORT.println("Program stopped");
+}
+
+// check program execution in main loop //
+void updateProgramExecution() {
+  if (_programRunning && millis() >= _programStepEndTime) {
+    _programCurrentStep++;
+    executeNextProgramStep();
+  }
+}
+
+/********************************************************************************
  * Status State Machine                                                         *
  *  State machine to implement global status handling within firmware. Handles  *
  *  blinking of the status LED as well as the command timeout.                  *
@@ -420,6 +541,16 @@ void runStateMachine() {
         webSocketMessage("heartbeat");
       }
       break;
+    case STATE_PROGRAM_RUNNING:
+      // check program execution //
+      updateProgramExecution();
+      
+      // fast blink during program execution //
+      if (millis() > _stateDelay) {
+        setStatusLED(!getStatusLED());
+        _stateDelay = millis() + 250;
+      }
+      break;
   }
 }
 
@@ -458,13 +589,89 @@ void setup(void){
   // attach REST interface //
   server.on("/control", HTTP_PUT, handleControlPut);
 
+  // attach program execution endpoints //
+  server.on("/program", HTTP_POST, [](AsyncWebServerRequest *request){}, NULL,
+    [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+      // Parse JSON program
+      String body = String((char*)data);
+      DBG_OUTPUT_PORT.println("Program received: " + body);
+      
+      // Simple JSON parsing
+      _programLength = 0;
+      int pos = body.indexOf("\"program\":");
+      if (pos < 0) {
+        request->send(400, "text/plain", "Invalid format: missing 'program' key");
+        return;
+      }
+      
+      // Find array start
+      int arrayStart = body.indexOf('[', pos);
+      int arrayEnd = body.indexOf(']', arrayStart);
+      if (arrayStart < 0 || arrayEnd < 0) {
+        request->send(400, "text/plain", "Invalid program array");
+        return;
+      }
+      
+      // Parse each step
+      String programArray = body.substring(arrayStart + 1, arrayEnd);
+      int stepStart = 0;
+      while (stepStart < programArray.length() && _programLength < MAX_PROGRAM_STEPS) {
+        int stepEnd = programArray.indexOf('}', stepStart);
+        if (stepEnd < 0) break;
+        
+        String step = programArray.substring(stepStart, stepEnd + 1);
+        
+        // Extract action
+        int actionPos = step.indexOf("\"action\":\"") + 10;
+        int actionEnd = step.indexOf("\"", actionPos);
+        String action = step.substring(actionPos, actionEnd);
+        
+        // Extract seconds
+        int secondsPos = step.indexOf("\"seconds\":") + 10;
+        int secondsEnd = step.indexOf(',', secondsPos);
+        if (secondsEnd < 0) secondsEnd = step.indexOf('}', secondsPos);
+        float seconds = step.substring(secondsPos, secondsEnd).toFloat();
+        
+        // Extract speed
+        int speedPos = step.indexOf("\"speed\":") + 8;
+        int speedEnd = step.indexOf('}', speedPos);
+        if (speedEnd < 0) speedEnd = step.length();
+        int speed = step.substring(speedPos, speedEnd).toInt();
+        
+        // Convert to motor commands
+        int left, right;
+        actionToPowers(action, speed, &left, &right);
+        
+        _program[_programLength].action = action;
+        _program[_programLength].leftPower = left;
+        _program[_programLength].rightPower = right;
+        _program[_programLength].weaponPower = 0;
+        _program[_programLength].durationMs = (unsigned long)(seconds * 1000);
+        _programLength++;
+        
+        stepStart = stepEnd + 1;
+        while (stepStart < programArray.length() && 
+               (programArray[stepStart] == ',' || programArray[stepStart] == ' ')) {
+          stepStart++;
+        }
+      }
+      
+      DBG_OUTPUT_PORT.printf("Parsed %d steps\n", _programLength);
+      startProgram();
+      request->send(200, "text/plain", "Program started");
+    }
+  );
+
+  // Stop program endpoint
+  server.on("/program/stop", HTTP_POST, [](AsyncWebServerRequest *request){
+    stopProgram();
+    request->send(200, "text/plain", "Program stopped");
+  });
+
   // serve static file system //
   server
     .serveStatic("/", SPIFFS, "/")
     .setDefaultFile("index.html");
-  
-  // file system editor //
-  server.addHandler(new SPIFFSEditor());
 
   // 404'd! //
   server.onNotFound([](AsyncWebServerRequest *request){

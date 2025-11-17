@@ -1,14 +1,21 @@
 const programEl = document.getElementById('program');
 const statusEl = document.getElementById('status');
 
-function makeItem(action, seconds=1.0, speed=900) {
+function makeItem(action, seconds=1.0, speed='slow') {
   const li = document.createElement('li');
   li.draggable = true;
-  const speedField = action === 'STOP' ? '' : `<label>speed <input type="number" min="0" max="1023" value="${speed}"></label>`;
+  const speedField = action === 'STOP' ? '' : `
+    <label>speed 
+      <select>
+        <option value="400" ${speed === 'slow' || speed === 400 ? 'selected' : ''}>🐢 Slow</option>
+        <option value="700" ${speed === 'normal' || speed === 700 ? 'selected' : ''}>🚶 Normal</option>
+        <option value="1000" ${speed === 'fast' || speed === 1000 ? 'selected' : ''}>🏃 Fast</option>
+      </select>
+    </label>`;
   li.innerHTML = `
     <span class="handle">☰</span>
     <strong>${action}</strong>
-    <label>seconds <input type="number" step="0.1" min="0.1" value="${seconds}"></label>
+    <label>seconds <input type="number" step="0.5" min="0.5" value="${seconds}"></label>
     ${speedField}
     <button class="del">✖</button>
   `;
@@ -97,7 +104,7 @@ document.addEventListener('touchend', e => {
       // From palette - create new item
       const action = touchStartEl.dataset.action;
       if (action) {
-        const newItem = makeItem(action, 1.0, 900);
+        const newItem = makeItem(action, 1.0, 'slow');
         const items = [...programEl.children];
         const after = items.find(child => {
           const r = child.getBoundingClientRect();
@@ -145,7 +152,7 @@ programEl.addEventListener('drop', e => {
   const action = e.dataTransfer.getData('action');
   if (action) {
     // Dragging from palette - create new item
-    const newItem = makeItem(action, 1.0, 900);
+    const newItem = makeItem(action, 1.0, 'slow');
     const items = [...programEl.children].filter(child => !child.hasAttribute('dragging'));
     const after = items.find(child => {
       const r = child.getBoundingClientRect();
@@ -159,25 +166,50 @@ function serialize() {
   return {
     program: [...programEl.children].map(li => {
       const action = li.querySelector('strong').textContent;
-      const inputs = li.querySelectorAll('input');
-      const seconds = parseFloat(inputs[0].value || '0');
-      const speed = inputs[1] ? parseInt(inputs[1].value || '900', 10) : 0;
+      const secondsInput = li.querySelector('input[type="number"]');
+      const speedSelect = li.querySelector('select');
+      const seconds = parseFloat(secondsInput.value || '1');
+      const speed = speedSelect ? parseInt(speedSelect.value, 10) : 0;
       return { action, seconds, speed };
     })
   };
 }
 
-document.getElementById('run').onclick = () => {
-  statusEl.textContent = JSON.stringify(serialize(), null, 2);
+document.getElementById('run').onclick = async () => {
+  const programData = serialize();
+  statusEl.textContent = 'Sending program...';
+  
+  try {
+    const response = await fetch('/program', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(programData)
+    });
+    
+    if (response.ok) {
+      statusEl.textContent = 'Program running!\n' + JSON.stringify(programData, null, 2);
+    } else {
+      const errorText = await response.text();
+      statusEl.textContent = 'Error: ' + response.statusText + '\n' + errorText;
+    }
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message;
+  }
 };
 
-document.getElementById('stop').onclick = () => {
-  const stopCommand = {
-    program: [
-      { action: 'STOP', seconds: 0.1, speed: 0 }
-    ]
-  };
-  statusEl.textContent = JSON.stringify(stopCommand, null, 2);
+document.getElementById('stop').onclick = async () => {
+  statusEl.textContent = 'Stopping program...';
+  
+  try {
+    const response = await fetch('/program/stop', { method: 'POST' });
+    if (response.ok) {
+      statusEl.textContent = 'Program stopped';
+    } else {
+      statusEl.textContent = 'Stop error: ' + response.statusText;
+    }
+  } catch (err) {
+    statusEl.textContent = 'Stop error: ' + err.message;
+  }
 };
 
 // Clear all program items
