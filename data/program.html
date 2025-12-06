@@ -26,6 +26,16 @@
       <button id="stop" title="Stop Program">⏹</button>
       <button id="startOver" title="Start Over">Start Over</button>
     </div>
+    
+    <div class="motor-compensation">
+      <span class="compensation-label">Motor Compensation:</span>
+      <button id="compensateLeft" title="Favor Left Motor">◀</button>
+      <span id="compensationValue">0%</span>
+      <button id="compensateRight" title="Favor Right Motor">▶</button>
+      <button id="resetCompensation" title="Reset to 0%">↺</button>
+      <span class="compensation-hint">(← Left / Right →)</span>
+    </div>
+    
     <pre id="status">idle</pre>
   </section>
 

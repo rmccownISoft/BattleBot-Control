@@ -1,6 +1,47 @@
 const programEl = document.getElementById('program');
 const statusEl = document.getElementById('status');
 
+// Motor compensation state (percentage: -20 to +20)
+let motorCompensation = 0;
+const compensationValueEl = document.getElementById('compensationValue');
+const compensateLeftBtn = document.getElementById('compensateLeft');
+const compensateRightBtn = document.getElementById('compensateRight');
+const resetCompensationBtn = document.getElementById('resetCompensation');
+
+function updateCompensationDisplay() {
+  const sign = motorCompensation > 0 ? '+' : '';
+  compensationValueEl.textContent = `${sign}${motorCompensation}%`;
+  
+  // Visual feedback for direction
+  if (motorCompensation < 0) {
+    compensationValueEl.style.color = '#0056b3'; // Blue for left
+  } else if (motorCompensation > 0) {
+    compensationValueEl.style.color = '#0056b3'; // Blue for right
+  } else {
+    compensationValueEl.style.color = '#000'; // Black for neutral
+  }
+}
+
+// Motor compensation controls
+compensateLeftBtn.onclick = () => {
+  if (motorCompensation > -20) {
+    motorCompensation--;
+    updateCompensationDisplay();
+  }
+};
+
+compensateRightBtn.onclick = () => {
+  if (motorCompensation < 20) {
+    motorCompensation++;
+    updateCompensationDisplay();
+  }
+};
+
+resetCompensationBtn.onclick = () => {
+  motorCompensation = 0;
+  updateCompensationDisplay();
+};
+
 function makeItem(action, seconds=1.0, speed='slow') {
   const li = document.createElement('li');
   li.draggable = true;
@@ -171,7 +212,8 @@ function serialize() {
       const seconds = parseFloat(secondsInput.value || '1');
       const speed = speedSelect ? parseInt(speedSelect.value, 10) : 0;
       return { action, seconds, speed };
-    })
+    }),
+    motorCompensation: motorCompensation
   };
 }
 

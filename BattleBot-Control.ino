@@ -23,7 +23,7 @@
 #define HTTP_PORT       80
 #define HOST_NAME       "battlebot"
 #define AP_SSID_BASE    "robot-"
-#define AP_SSID_NAME    "one"
+#define AP_SSID_NAME    "two"
 #define USE_ANIMAL      false
 
 /********************************************************************************
@@ -67,6 +67,7 @@ int _programLength = 0;
 int _programCurrentStep = 0;
 unsigned long _programStepEndTime = 0;
 bool _programRunning = false;
+int _motorCompensation = 0; // -20 to +20 percent
 
 #define DBG_OUTPUT_PORT Serial
 #define DBG_BAUD_RATE   115200
@@ -605,6 +606,18 @@ void setup(void){
         return;
       }
       
+      // Parse motorCompensation value
+      _motorCompensation = 0;
+      int compPos = body.indexOf("\"motorCompensation\":");
+      if (compPos >= 0) {
+        int compStart = compPos + 20;
+        int compEnd = body.indexOf(',', compStart);
+        if (compEnd < 0) compEnd = body.indexOf('}', compStart);
+        _motorCompensation = body.substring(compStart, compEnd).toInt();
+        _motorCompensation = constrain(_motorCompensation, -20, 20);
+        DBG_OUTPUT_PORT.printf("Motor compensation: %d%%\n", _motorCompensation);
+      }
+      
       // Parse each step
       String programArray = body.substring(arrayStart + 1, arrayEnd);
       int stepStart = 0;
@@ -635,6 +648,16 @@ void setup(void){
         int left, right;
         actionToPowers(action, speed, &left, &right);
         
+        // Apply motor compensation
+        // Negative compensation favors left (reduce left, increase right)
+        // Positive compensation favors right (increase left, reduce right)
+        if (_motorCompensation != 0) {
+          long leftAdjust = (long)left * _motorCompensation / 100;
+          long rightAdjust = (long)right * _motorCompensation / 100;
+          left = constrain(left + leftAdjust, -1023, 1023);
+          right = constrain(right - rightAdjust, -1023, 1023);
+        }
+        
         _program[_programLength].action = action;
         _program[_programLength].leftPower = left;
         _program[_programLength].rightPower = right;
@@ -649,7 +672,7 @@ void setup(void){
         }
       }
       
-      DBG_OUTPUT_PORT.printf("Parsed %d steps\n", _programLength);
+      DBG_OUTPUT_PORT.printf("Parsed %d steps with %d%% compensation\n", _programLength, _motorCompensation);
       startProgram();
       request->send(200, "text/plain", "Program started");
     }

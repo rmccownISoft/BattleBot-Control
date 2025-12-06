@@ -39,4 +39,13 @@ li input[type="number"] { width: 4rem; padding: .5rem; font-size: 1rem; border: 
 .controls button:active { transform: scale(0.95); }
 #run { color: #28a745; }
 #stop { color: #dc3545; }
+.motor-compensation { margin-top: .75rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; padding: .75rem; background: #f8f9fa; border: 1px solid #ddd; border-radius: .25rem; }
+.compensation-label { font-weight: 600; font-size: .95rem; }
+#compensateLeft, #compensateRight, #resetCompensation { min-height: 44px; min-width: 44px; padding: .5rem .75rem; font-size: 1.5rem; cursor: pointer; border: 1px solid #007bff; background: white; border-radius: .25rem; transition: all 0.15s; }
+#compensateLeft:hover, #compensateRight:hover { background: #007bff; color: white; transform: scale(1.05); }
+#compensateLeft:active, #compensateRight:active { transform: scale(0.95); }
+#resetCompensation { font-size: 1.3rem; background: #6c757d; color: white; border-color: #6c757d; }
+#resetCompensation:hover { background: #5a6268; border-color: #545b62; }
+#compensationValue { font-weight: 700; font-size: 1.2rem; min-width: 3rem; text-align: center; padding: .5rem; background: white; border: 1px solid #ccc; border-radius: .25rem; }
+.compensation-hint { font-size: .85rem; color: #6c757d; margin-left: auto; }
 pre#status { background:#111; color:#0f0; padding:.5rem; overflow:auto; min-height: 2.5rem; font-size: .875rem; }
