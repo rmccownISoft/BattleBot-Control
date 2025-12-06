@@ -1,0 +1,306 @@
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+header {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+header a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+header a:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  margin: 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+h2 {
+  color: #333;
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+section {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.config-group {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.config-group label {
+  font-weight: 600;
+  min-width: 150px;
+}
+
+.config-group input[type="password"],
+.config-group input[type="number"] {
+  flex: 1;
+  padding: 0.5rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.config-group select {
+  flex: 1;
+  padding: 0.5rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: white;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #667eea;
+  color: white;
+}
+
+button:hover {
+  background: #5568d3;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button.primary {
+  background: #10b981;
+  font-size: 1.1rem;
+  padding: 0.75rem 1.5rem;
+}
+
+button.primary:hover {
+  background: #059669;
+}
+
+#keyStatus {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.instructions {
+  background: #f0f9ff;
+  border-left: 4px solid #3b82f6;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+}
+
+.instructions p {
+  margin: 0.5rem 0;
+}
+
+#chatContainer {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  min-height: 200px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #f9fafb;
+}
+
+.message {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  max-width: 80%;
+}
+
+.message.user {
+  background: #667eea;
+  color: white;
+  margin-left: auto;
+  text-align: right;
+}
+
+.message.ai {
+  background: #e0e7ff;
+  color: #1e1b4b;
+}
+
+.message.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border-left: 4px solid #ef4444;
+}
+
+.message .role {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+  opacity: 0.8;
+}
+
+#inputArea {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+#userInput {
+  flex: 1;
+  min-width: 200px;
+  padding: 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+#sendBtn {
+  align-self: flex-end;
+}
+
+#programSteps {
+  background: #f9fafb;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.program-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  background: white;
+  border-radius: 4px;
+  border-left: 4px solid #667eea;
+}
+
+.step-number {
+  font-weight: bold;
+  color: #667eea;
+  min-width: 30px;
+}
+
+.step-action {
+  font-weight: 600;
+  min-width: 100px;
+}
+
+.step-duration {
+  color: #666;
+}
+
+.step-speed {
+  color: #666;
+  margin-left: auto;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+#status {
+  background: #1f2937;
+  color: #10b981;
+  padding: 1rem;
+  border-radius: 4px;
+  margin: 0;
+  font-family: 'Courier New', monospace;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #e0e0e0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.editable-step {
+  border: 2px dashed #667eea;
+  cursor: pointer;
+}
+
+.editable-step:hover {
+  background: #f0f9ff;
+}
+
+input[type="number"].inline-edit {
+  width: 60px;
+  padding: 0.25rem;
+  border: 1px solid #667eea;
+  border-radius: 3px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+  
+  .config-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .config-group label {
+    min-width: auto;
+  }
+  
+  .config-group input,
+  .config-group select {
+    width: 100%;
+  }
+  
+  .message {
+    max-width: 90%;
+  }
+}

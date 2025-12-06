@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AI Maze Navigator</title>
+  <link rel="stylesheet" href="ai-maze.css"/>
+</head>
+<body>
+  <header>
+    <a href="/">← Home</a>
+    <h1>🤖 AI Maze Navigator</h1>
+  </header>
+
+  <section id="config-section">
+    <h2>⚙️ Setup</h2>
+    <div class="config-group">
+      <label for="apiKey">OpenAI API Key:</label>
+      <input type="password" id="apiKey" placeholder="sk-..." />
+      <button id="saveKey">Save Key</button>
+      <span id="keyStatus"></span>
+    </div>
+    
+    <div class="config-group">
+      <label for="blockSize">Block Size (cm):</label>
+      <input type="number" id="blockSize" value="30" min="10" max="100" />
+    </div>
+    
+    <div class="config-group">
+      <label for="speed">Robot Speed:</label>
+      <select id="speed">
+        <option value="300">Slow (300)</option>
+        <option value="512" selected>Medium (512)</option>
+        <option value="700">Fast (700)</option>
+        <option value="900">Very Fast (900)</option>
+      </select>
+    </div>
+  </section>
+
+  <section id="chat-section">
+    <h2>💬 Describe the Maze Path</h2>
+    <div class="instructions">
+      <p><strong>Tell the AI how to navigate your maze!</strong></p>
+      <p>Example: "Go forward 3 blocks, turn left, go forward 2 blocks, turn right, go forward 1 block, then stop"</p>
+    </div>
+    
+    <div id="chatContainer">
+      <div id="messages"></div>
+    </div>
+    
+    <div id="inputArea">
+      <textarea id="userInput" placeholder="Describe the path through the maze..." rows="3"></textarea>
+      <button id="sendBtn">Send to AI</button>
+    </div>
+  </section>
+
+  <section id="program-section" style="display:none;">
+    <h2>📋 Generated Program</h2>
+    <div id="programSteps"></div>
+    <div class="controls">
+      <button id="runProgram" class="primary">▶ Run on Robot</button>
+      <button id="editProgram">✏️ Modify</button>
+      <button id="newPath">🔄 New Path</button>
+    </div>
+  </section>
+
+  <section id="status-section">
+    <h2>Status</h2>
+    <pre id="status">Ready. Enter your API key to begin.</pre>
+  </section>
+
+  <script src="ai-maze.js"></script>
+</body>
+</html>

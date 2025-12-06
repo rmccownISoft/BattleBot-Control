@@ -16,7 +16,23 @@
         <label for='settings-toggle' id='settings-label'>
           <img id='settings-img' src='settings-128.png' alt='Settings' />
         </label>
-        <div id='settings'>Settings Here</div>
+        <div id='settings'>
+          <h2 style='margin-top: 0; font-size: 4vh;'>Robot Control Pages</h2>
+          <ul style='list-style: none; padding: 0; font-size: 3.5vh;'>
+            <li style='margin: 2vh 0;'>
+              <a href='/program.html' style='color: #4fc3f7; text-decoration: none; display: block; padding: 2vh; background: #1e1e3e; border-radius: 1vh;'>
+                📋 Program Builder<br/>
+                <span style='font-size: 2.5vh; color: #aaa;'>Drag & drop commands</span>
+              </a>
+            </li>
+            <li style='margin: 2vh 0;'>
+              <a href='/ai-maze.html' style='color: #4fc3f7; text-decoration: none; display: block; padding: 2vh; background: #1e1e3e; border-radius: 1vh;'>
+                🤖 AI Maze Navigator<br/>
+                <span style='font-size: 2.5vh; color: #aaa;'>Describe path with ChatGPT</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
       <ul id='error-box'></ul>
       <canvas id='touch-canvas' />
